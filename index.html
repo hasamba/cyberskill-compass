@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSkill Compass - Professional Cybersecurity Learning Tracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #111827;
+            color: #f9fafb;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: #1f2937;
+            padding: 1.5rem 0;
+            border-bottom: 2px solid #1e3a8a;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #06b6d4;
+        }
+
+        .compass-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #06b6d4, #1e3a8a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid #374151;
+            border-radius: 6px;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .nav-tab:hover {
+            background: #374151;
+            border-color: #06b6d4;
+        }
+
+        .nav-tab.active {
+            background: #1e3a8a;
+            border-color: #06b6d4;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 0;
+            min-height: calc(100vh - 100px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #374151;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: #06b6d4;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #06b6d4;
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+            opacity: 0.7;
+        }
+
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .metric-label {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        /* Skills Matrix */
+        .skills-section {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .radar-container {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid #374151;
+        }
+
+        .skills-form {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #374151;
+            height: fit-content;
+        }
+
+        .skill-category {
+            margin-bottom: 1.5rem;
+        }
+
+        .category-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #06b6d4;
+            margin-bottom: 0.75rem;
+        }
+
+        .skill-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+
+        .skill-item:hover {
+            background: #374151;
+        }
+
+        .skill-name {
+            flex: 1;
+            color: #d1d5db;
+            font-size: 0.9rem;
+        }
+
+        .skill-slider {
+            width: 100px;
+            height: 6px;
+            background: #374151;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .skill-level {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #06b6d4;
+        }
+
+        /* Certifications */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .cert-card {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 1.25rem;
+            border: 1px solid #374151;
+            transition: all 0.3s ease;
+        }
+
+        .cert-card:hover {
+            border-color: #06b6d4;
+            transform: translateY(-1px);
+        }
+
+        .cert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .cert-name {
+            font-weight: 600;
+            color: #f9fafb;
+            margin-bottom: 0.25rem;
+        }
+
+        .cert-vendor {
+            color: #9ca3af;
+            font-size: 0.85rem;
+        }
+
+        .cert-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed { background: #10b981; color: white; }
+        .status-in-progress { background: #f59e0b; color: white; }
+        .status-planned { background: #6b7280; color: white; }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #374151;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0.75rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4, #10b981);
+            transition: width 0.6s ease;
+        }
+
+        .cert-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        /* Learning Paths */
+        .path-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .path-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.75rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #374151;
+        }
+
+        .milestone {
+            position: relative;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            background: #1f2937;
+            border-radius: 8px;
+            border-left: 3px solid #06b6d4;
+        }
+
+        .milestone::before {
+            content: '';
+            position: absolute;
+            left: -2.25rem;
+            top: 1.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #06b6d4;
+        }
+
+        .milestone.completed::before {
+            background: #10b981;
+        }
+
+        .milestone-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .milestone-description {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .milestone-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #d1d5db;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 6px;
+            color: #f9fafb;
+            font-size: 0.9rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #06b6d4;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #374151;
+            color: #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        /* Welcome Screen */
+        .welcome {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #06b6d4, #1e3a8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: #9ca3af;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card {
+            background: #1f2937;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #374151;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: #06b6d4;
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #06b6d4;
+        }
+
+        .feature-description {
+            color: #9ca3af;
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .nav-tabs {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .skills-section {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 1rem; }
+        .mb-4 { margin-bottom: 1.5rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 1rem; }
+
+        /* Copyright */
+        .footer {
+            background: #1f2937;
+            border-top: 1px solid #374151;
+            padding: 2rem 0;
+            text-align: center;
+            color: #6b7280;
+            margin-top: 3rem;
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="compass-icon">🧭</div>
+                    <span>CyberSkill Compass</span>
+                </div>
+                <div class="nav-tabs" id="navTabs">
+                    <button class="nav-tab active" data-tab="welcome">Welcome</button>
+                    <button class="nav-tab" data-tab="dashboard">Dashboard</button>
+                    <button class="nav-tab" data-tab="skills">Skills Matrix</button>
+                    <button class="nav-tab" data-tab="certifications">Certifications</button>
+                    <button class="nav-tab" data-tab="learning">Learning Paths</button>
+                    <button class="nav-tab" data-tab="analytics">Analytics</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="container">
+            <!-- Welcome Tab -->
+            <div id="welcome" class="tab-content active">
+                <div class="welcome">
+                    <h1 class="welcome-title">CyberSkill Compass</h1>
+                    <p class="welcome-subtitle">
+                        Navigate your cybersecurity learning journey with precision. Track skills, manage certifications, 
+                        and chart your path to expertise in an ever-evolving threat landscape.
+                    </p>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3 class="feature-title">Skills Matrix</h3>
+                            <p class="feature-description">
+                                Visual radar chart mapping your proficiency across technical skills, frameworks, 
+                                tools, and soft skills with real-time updates.
+                            </p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">🎯</div>
+                            <h3 class="feature-title">Certification Tracker</h3>
+                            <p class="feature-description">
+                                Monitor progress on CISSP, CEH, OSCP, and other industry certifications with 
+                                renewal alerts and study hour tracking.
+                            </p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">🛤️</div>
+                            <h3 class="feature-title">Learning Paths</h3>
+                            <p class="feature-description">
+                                Create and follow structured learning journeys tailored to your career goals 
+                                with milestone tracking and resource integration.
+                            </p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">📈</div>
+                            <h3 class="feature-title">Progress Analytics</h3>
+                            <p class="feature-description">
+                                Track learning velocity, skill growth, and goal achievement with detailed 
+                                analytics and performance insights.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="initializeProfile()">Get Started</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content">
+                <h2 class="mb-4">Dashboard</h2>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Skill Level</h3>
+                            <span class="card-icon">📊</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value" id="avgSkillLevel">0</span>
+                            <span class="metric-label">Average Proficiency</span>
+                        </div>
+                        <div style="color: #9ca3af; font-size: 0.85rem;">
+                            Across all skill categories
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Certifications</h3>
+                            <span class="card-icon">🎯</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value" id="completedCerts">0</span>
+                            <span class="metric-label">Completed</span>
+                        </div>
+                        <div style="color: #9ca3af; font-size: 0.85rem;">
+                            <span id="inProgressCerts">0</span> in progress, <span id="plannedCerts">0</span> planned
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Learning Activity</h3>
+                            <span class="card-icon">📚</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value" id="studyHours">0</span>
+                            <span class="metric-label">Hours This Month</span>
+                        </div>
+                        <div style="color: #9ca3af; font-size: 0.85rem;">
+                            Keep up the momentum!
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Learning Paths</h3>
+                            <span class="card-icon">🛤️</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value" id="activePaths">0</span>
+                            <span class="metric-label">Active Paths</span>
+                        </div>
+                        <div style="color: #9ca3af; font-size: 0.85rem;">
+                            <span id="pathProgress">0%</span> average progress
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Activity</h3>
+                    </div>
+                    <div id="recentActivity">
+                        <p style="color: #9ca3af; text-align: center; padding: 2rem;">
+                            No recent activity. Start by updating your skills or logging study time!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Matrix Tab -->
+            <div id="skills" class="tab-content">
+                <h2 class="mb-4">Skills Matrix</h2>
+                
+                <div class="skills-section">
+                    <div class="radar-container">
+                        <canvas id="skillsRadar" width="400" height="400"></canvas>
+                    </div>
+                    
+                    <div class="skills-form">
+                        <h3 class="mb-3">Update Skills</h3>
+                        
+                        <div class="skill-category">
+                            <h4 class="category-title">Technical Skills</h4>
+                            <div id="technicalSkills"></div>
+                        </div>
+                        
+                        <div class="skill-category">
+                            <h4 class="category-title">Security Frameworks</h4>
+                            <div id="frameworkSkills"></div>
+                        </div>
+                        
+                        <div class="skill-category">
+                            <h4 class="category-title">Tools & Technologies</h4>
+                            <div id="toolSkills"></div>
+                        </div>
+                        
+                        <div class="skill-category">
+                            <h4 class="category-title">Soft Skills</h4>
+                            <div id="softSkills"></div>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="updateSkillsRadar()">Update Chart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certifications Tab -->
+            <div id="certifications" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>Certifications</h2>
+                    <button class="btn btn-primary" onclick="showAddCertModal()">Add Certification</button>
+                </div>
+                
+                <div class="cert-grid" id="certificationGrid"></div>
+            </div>
+
+            <!-- Learning Paths Tab -->
+            <div id="learning" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>Learning Paths</h2>
+                    <button class="btn btn-primary" onclick="showAddPathModal()">Create Path</button>
+                </div>
+                
+                <div id="learningPaths"></div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <h2 class="mb-4">Analytics</h2>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3 class="card-title mb-3">Skill Progress Over Time</h3>
+                        <canvas id="skillProgressChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title mb-3">Study Hours by Month</h3>
+                        <canvas id="studyHoursChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <h3 class="card-title mb-3">Data Management</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="exportData()">Export Data</button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+                        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Import Data</button>
+                        <button class="btn btn-secondary" onclick="resetData()" style="background: #ef4444;">Reset All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <p class="copyright">All rights reserved to Yaniv Radunsky</p>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let appData = {
+            profile: {
+                name: '',
+                role: '',
+                experience: 0,
+                created: null
+            },
+            skills: {
+                technical: {
+                    'Network Security': 1,
+                    'Incident Response': 1,
+                    'Malware Analysis': 1,
+                    'Penetration Testing': 1,
+                    'Digital Forensics': 1,
+                    'Vulnerability Assessment': 1,
+                    'Cryptography': 1,
+                    'Cloud Security': 1
+                },
+                frameworks: {
+                    'NIST Cybersecurity Framework': 1,
+                    'MITRE ATT&CK': 1,
+                    'ISO 27001': 1,
+                    'OWASP Top 10': 1,
+                    'CIS Controls': 1
+                },
+                tools: {
+                    'Wireshark': 1,
+                    'Metasploit': 1,
+                    'Burp Suite': 1,
+                    'Nmap': 1,
+                    'Splunk': 1,
+                    'Autopsy': 1,
+                    'Volatility': 1
+                },
+                softSkills: {
+                    'Communication': 1,
+                    'Team Leadership': 1,
+                    'Risk Assessment': 1,
+                    'Problem Solving': 1,
+                    'Project Management': 1
+                }
+            },
+            certifications: [],
+            learningPaths: [],
+            activityLog: []
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('cyberSkillCompass');
+            if (saved) {
+                appData = { ...appData, ...JSON.parse(saved) };
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('cyberSkillCompass', JSON.stringify(appData));
+        }
+
+        // Initialize application
+        function init() {
+            loadData();
+            setupNavigation();
+            renderSkillsForm();
+            updateDashboard();
+            renderCertifications();
+            renderLearningPaths();
+            updateSkillsRadar();
+            
+            // Show welcome if first time
+            if (!appData.profile.created) {
+                showTab('welcome');
+            } else {
+                showTab('dashboard');
+            }
+        }
+
+        // Navigation
+        function setupNavigation() {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+                    showTab(tabName);
+                });
+            });
+        }
+
+        function showTab(tabName) {
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-tab') === tabName) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Profile initialization
+        function initializeProfile() {
+            const name = prompt('What\'s your name?');
+            const role = prompt('What\'s your current role? (e.g., SOC Analyst, Security Engineer)');
+            const experience = parseInt(prompt('How many years of cybersecurity experience do you have?') || 0);
+
+            if (name) {
+                appData.profile = {
+                    name,
+                    role: role || 'Cybersecurity Professional',
+                    experience,
+                    created: new Date().toISOString()
+                };
+                
+                saveData();
+                showTab('dashboard');
+                updateDashboard();
+            }
+        }
+
+        // Skills Management
+        function renderSkillsForm() {
+            const categories = {
+                'technicalSkills': appData.skills.technical,
+                'frameworkSkills': appData.skills.frameworks,
+                'toolSkills': appData.skills.tools,
+                'softSkills': appData.skills.softSkills
+            };
+
+            Object.keys(categories).forEach(categoryId => {
+                const container = document.getElementById(categoryId);
+                const skills = categories[categoryId];
+                
+                container.innerHTML = '';
+                
+                Object.keys(skills).forEach(skillName => {
+                    const skillItem = document.createElement('div');
+                    skillItem.className = 'skill-item';
+                    skillItem.innerHTML = `
+                        <span class="skill-name">${skillName}</span>
+                        <input type="range" class="skill-slider" min="1" max="5" value="${skills[skillName]}" 
+                               onchange="updateSkill('${categoryId}', '${skillName}', this.value)">
+                        <span class="skill-level">${getSkillLabel(skills[skillName])}</span>
+                    `;
+                    container.appendChild(skillItem);
+                });
+            });
+        }
+
+        function getSkillLabel(level) {
+            const labels = ['', 'Novice', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
+            return labels[level] || 'Novice';
+        }
+
+        function updateSkill(categoryId, skillName, value) {
+            const categoryMap = {
+                'technicalSkills': 'technical',
+                'frameworkSkills': 'frameworks',
+                'toolSkills': 'tools',
+                'softSkills': 'softSkills'
+            };
+            
+            const category = categoryMap[categoryId];
+            appData.skills[category][skillName] = parseInt(value);
+            
+            // Update the label
+            const container = document.getElementById(categoryId);
+            const skillItem = [...container.children].find(item => 
+                item.querySelector('.skill-name').textContent === skillName
+            );
+            skillItem.querySelector('.skill-level').textContent = getSkillLabel(value);
+            
+            saveData();
+            updateDashboard();
+        }
+
+        // Skills Radar Chart
+        let skillsChart = null;
+
+        function updateSkillsRadar() {
+            const ctx = document.getElementById('skillsRadar').getContext('2d');
+            
+            // Calculate average scores for each category
+            const avgTechnical = Object.values(appData.skills.technical).reduce((a, b) => a + b, 0) / Object.keys(appData.skills.technical).length;
+            const avgFrameworks = Object.values(appData.skills.frameworks).reduce((a, b) => a + b, 0) / Object.keys(appData.skills.frameworks).length;
+            const avgTools = Object.values(appData.skills.tools).reduce((a, b) => a + b, 0) / Object.keys(appData.skills.tools).length;
+            const avgSoft = Object.values(appData.skills.softSkills).reduce((a, b) => a + b, 0) / Object.keys(appData.skills.softSkills).length;
+
+            if (skillsChart) {
+                skillsChart.destroy();
+            }
+
+            skillsChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Technical Skills', 'Frameworks', 'Tools', 'Soft Skills'],
+                    datasets: [{
+                        label: 'Skill Level',
+                        data: [avgTechnical, avgFrameworks, avgTools, avgSoft],
+                        fill: true,
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#06b6d4',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: '#374151'
+                            },
+                            grid: {
+                                color: '#374151'
+                            },
+                            pointLabels: {
+                                color: '#f9fafb',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            ticks: {
+                                color: '#9ca3af',
+                                backdropColor: 'transparent',
+                                min: 0,
+                                max: 5
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Dashboard Updates
+        function updateDashboard() {
+            // Calculate average skill level
+            const allSkills = [
+                ...Object.values(appData.skills.technical),
+                ...Object.values(appData.skills.frameworks),
+                ...Object.values(appData.skills.tools),
+                ...Object.values(appData.skills.softSkills)
+            ];
+            const avgSkill = allSkills.reduce((a, b) => a + b, 0) / allSkills.length;
+            document.getElementById('avgSkillLevel').textContent = avgSkill.toFixed(1);
+
+            // Update certification counts
+            const completed = appData.certifications.filter(cert => cert.status === 'completed').length;
+            const inProgress = appData.certifications.filter(cert => cert.status === 'in-progress').length;
+            const planned = appData.certifications.filter(cert => cert.status === 'planned').length;
+            
+            document.getElementById('completedCerts').textContent = completed;
+            document.getElementById('inProgressCerts').textContent = inProgress;
+            document.getElementById('plannedCerts').textContent = planned;
+
+            // Calculate study hours (mock data for now)
+            const studyHours = appData.certifications.reduce((total, cert) => {
+                return total + (cert.studyHours || 0);
+            }, 0);
+            document.getElementById('studyHours').textContent = studyHours;
+
+            // Learning paths
+            const activePaths = appData.learningPaths.filter(path => path.status === 'active').length;
+            document.getElementById('activePaths').textContent = activePaths;
+            
+            const avgProgress = appData.learningPaths.length > 0 
+                ? appData.learningPaths.reduce((total, path) => total + path.progress, 0) / appData.learningPaths.length 
+                : 0;
+            document.getElementById('pathProgress').textContent = Math.round(avgProgress) + '%';
+        }
+
+        // Certification Management
+        function renderCertifications() {
+            const container = document.getElementById('certificationGrid');
+            
+            if (appData.certifications.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #9ca3af;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🎯</div>
+                        <h3>No certifications yet</h3>
+                        <p>Start tracking your cybersecurity certifications to monitor your professional development.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appData.certifications.map(cert => `
+                <div class="cert-card">
+                    <div class="cert-header">
+                        <div>
+                            <div class="cert-name">${cert.name}</div>
+                            <div class="cert-vendor">${cert.vendor}</div>
+                        </div>
+                        <span class="cert-status status-${cert.status}">${cert.status}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${cert.progress}%"></div>
+                    </div>
+                    <div class="cert-details">
+                        <span>Progress: ${cert.progress}%</span>
+                        <span>${cert.targetDate ? 'Target: ' + cert.targetDate : ''}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showAddCertModal() {
+            const name = prompt('Certification name (e.g., CISSP, CEH, OSCP):');
+            if (!name) return;
+
+            const vendor = prompt('Certification vendor (e.g., (ISC)², EC-Council, Offensive Security):');
+            const status = prompt('Status (planned/in-progress/completed):') || 'planned';
+            const targetDate = prompt('Target completion date (YYYY-MM-DD):') || '';
+
+            const cert = {
+                id: Date.now(),
+                name,
+                vendor: vendor || 'Unknown',
+                status,
+                progress: status === 'completed' ? 100 : 0,
+                targetDate,
+                studyHours: 0,
+                created: new Date().toISOString()
+            };
+
+            appData.certifications.push(cert);
+            saveData();
+            renderCertifications();
+            updateDashboard();
+        }
+
+        // Learning Paths Management
+        function renderLearningPaths() {
+            const container = document.getElementById('learningPaths');
+            
+            if (appData.learningPaths.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: #9ca3af;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🛤️</div>
+                        <h3>No learning paths yet</h3>
+                        <p>Create structured learning journeys to guide your cybersecurity career development.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appData.learningPaths.map(path => `
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">${path.name}</h3>
+                        <span style="color: #9ca3af;">${path.progress}% Complete</span>
+                    </div>
+                    <p style="color: #9ca3af; margin-bottom: 1.5rem;">${path.description}</p>
+                    <div class="progress-bar mb-3">
+                        <div class="progress-fill" style="width: ${path.progress}%"></div>
+                    </div>
+                    <div class="path-timeline">
+                        ${path.milestones.map(milestone => `
+                            <div class="milestone ${milestone.completed ? 'completed' : ''}">
+                                <div class="milestone-title">${milestone.name}</div>
+                                <div class="milestone-description">${milestone.description}</div>
+                                <div class="milestone-meta">
+                                    <span>Due: ${milestone.dueDate}</span>
+                                    <span>Status: ${milestone.completed ? 'Completed' : 'In Progress'}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showAddPathModal() {
+            const name = prompt('Learning path name (e.g., SOC Analyst to Senior Analyst):');
+            if (!name) return;
+
+            const description = prompt('Brief description of this learning path:');
+
+            const path = {
+                id: Date.now(),
+                name,
+                description: description || 'Custom learning path',
+                progress: 0,
+                status: 'active',
+                milestones: [
+                    {
+                        name: 'Foundation Skills',
+                        description: 'Build fundamental cybersecurity knowledge',
+                        dueDate: '2026-06-01',
+                        completed: false
+                    },
+                    {
+                        name: 'Practical Experience',
+                        description: 'Gain hands-on experience with security tools',
+                        dueDate: '2026-09-01',
+                        completed: false
+                    },
+                    {
+                        name: 'Certification',
+                        description: 'Achieve relevant industry certification',
+                        dueDate: '2026-12-01',
+                        completed: false
+                    }
+                ],
+                created: new Date().toISOString()
+            };
+
+            appData.learningPaths.push(path);
+            saveData();
+            renderLearningPaths();
+            updateDashboard();
+        }
+
+        // Data Management
+        function exportData() {
+            const dataBlob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cyberskill-compass-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    appData = { ...appData, ...importedData };
+                    saveData();
+                    location.reload(); // Refresh to show imported data
+                } catch (error) {
+                    alert('Invalid file format. Please select a valid backup file.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetData() {
+            if (confirm('Are you sure you want to reset all data? This action cannot be undone.')) {
+                localStorage.removeItem('cyberSkillCompass');
+                location.reload();
+            }
+        }
+
+        // Initialize application when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
